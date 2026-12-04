@@ -18,19 +18,27 @@ app = marimo.App(
 
 @app.cell
 def _():
+    import sys
+
     import marimo as mo
     import numpy as np
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
 
-    return go, make_subplots, mo, np
+    return go, make_subplots, mo, np, sys
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _(mo, sys):
+
+    _image_source = mo.notebook_dir() / 'public' / 'rover_greenhouse.png'
+
+    if sys.platform == 'emscripten':
+        # Load the binary directly: molab's repository mount can decode images as text.
+        _image_source = 'https://raw.githubusercontent.com/manuvazquez/uc3m_communications_theory/master/teaching/noise_in_comm_systems/public/rover_greenhouse.png'
 
     mo.image(
-        src = str(mo.notebook_location() / 'public' / 'rover_greenhouse.png'),
+        src = _image_source,
         alt = 'A sensor rover inside a greenhouse sends a weak diagnostic pulse to a receiver outside. Thermal noise is added inside the receiver electronics.',
         width = '100%',
     )
@@ -550,7 +558,7 @@ def _(mo):
 
             **Run locally:** `uvx marimo run --sandbox teaching_materials/notebooks/comm_theory_chapter_1.py`. Use `edit` instead of `run` to inspect or modify the notebook.
 
-            **Run on molab:** import this Python file into a new notebook and include the `public` subfolder beside it (the illustration). Its inline dependency metadata describes the environment; no credentials are needed. For a GitHub-hosted copy, the documented mirror URL is `https://molab.marimo.io/github/<owner>/<repo>/blob/<branch>/teaching_materials/notebooks/comm_theory_chapter_1.py`. Use **Share → Run as app** for a controls-first student view. See [molab's guide](https://docs.marimo.io/guides/molab/).
+            **Run on molab:** import this Python file into a new notebook and include the `public` subfolder beside it (the illustration). Its inline dependency metadata describes the environment; no credentials are needed. The GitHub mirror is [open in molab](https://molab.marimo.io/github/manuvazquez/uc3m_communications_theory/blob/master/teaching/noise_in_comm_systems/comm_theory_chapter_1.py). Append `/wasm` to execute in the browser. In WebAssembly the illustration is loaded directly from the same GitHub branch; local and server execution use the adjacent `public` folder. Use **Share → Run as app** for a controls-first student view. See [molab's guide](https://docs.marimo.io/guides/molab/).
         '''),
     })
     return
